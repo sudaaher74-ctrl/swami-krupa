@@ -61,37 +61,43 @@ async function seed() {
     console.log('👥 Users created (admin@tms.com / Admin@123)');
 
     // Create customers
-    const customers = await Customer.insertMany([
+    const customerData = [
       { customerName: 'Reliance Industries Ltd', companyName: 'Reliance Industries', gst: '27AAACP9604K1ZR', pan: 'AAACP9604K', contactPerson: 'Amit Shah', phone: '9876543201', email: 'logistics@reliance.com', address: { city: 'Mumbai', state: 'Maharashtra', pincode: '400010' }, paymentTerms: 30, creditLimit: 5000000, openingBalance: 250000 },
       { customerName: 'Tata Motors Ltd', companyName: 'Tata Motors', gst: '27AAACT2727Q1ZP', pan: 'AAACT2727Q', contactPerson: 'Rajesh Tiwari', phone: '9876543202', email: 'transport@tata.com', address: { city: 'Pune', state: 'Maharashtra', pincode: '411001' }, paymentTerms: 45, creditLimit: 3000000, openingBalance: 150000 },
       { customerName: 'L&T Construction', companyName: 'Larsen & Toubro', gst: '27AAACL9604D1ZY', pan: 'AAACL9604D', contactPerson: 'Mohan Desai', phone: '9876543203', email: 'supply@lt.com', address: { city: 'Chennai', state: 'Tamil Nadu', pincode: '600001' }, paymentTerms: 30, creditLimit: 2000000, openingBalance: 80000 },
       { customerName: 'Hindustan Unilever', companyName: 'HUL', gst: '27AAACH9604H1ZT', pan: 'AAACH9604H', contactPerson: 'Pradeep Singh', phone: '9876543204', email: 'logistics@hul.com', address: { city: 'Bangalore', state: 'Karnataka', pincode: '560001' }, paymentTerms: 60, creditLimit: 4000000, openingBalance: 320000 },
       { customerName: 'Flipkart Logistics', companyName: 'Flipkart Internet Pvt Ltd', gst: '29AABCF1032B1ZD', pan: 'AABCF1032B', contactPerson: 'Vikram Mehta', phone: '9876543205', email: 'b2b@flipkart.com', address: { city: 'Bangalore', state: 'Karnataka', pincode: '560069' }, paymentTerms: 15, creditLimit: 1000000, openingBalance: 45000 },
       { customerName: 'JSW Steel Ltd', companyName: 'JSW Steel', gst: '27AAACJ5197M1ZY', pan: 'AAACJ5197M', contactPerson: 'Arun Gupta', phone: '9876543206', email: 'transport@jsw.com', address: { city: 'Mumbai', state: 'Maharashtra', pincode: '400030' }, paymentTerms: 30, creditLimit: 6000000, openingBalance: 500000 },
-    ]);
+    ];
+    const customers = [];
+    for (const data of customerData) { customers.push(await Customer.create(data)); }
     console.log('👤 Customers created');
 
     // Create vendors
-    const vendors = await Vendor.insertMany([
+    const vendorData = [
       { vendorName: 'National Highway Authority', companyName: 'NHAI', gst: '07AAAGN0244R1ZR', pan: 'AAAGN0244R', mobile: '9876543301', email: 'billing@nhai.gov.in', address: { city: 'New Delhi', state: 'Delhi', pincode: '110001' }, openingBalance: 0 },
       { vendorName: 'Indian Oil Corporation', companyName: 'IOCL', gst: '07AAACI5018L1ZG', pan: 'AAACI5018L', mobile: '9876543302', email: 'diesel@iocl.com', address: { city: 'Mumbai', state: 'Maharashtra', pincode: '400021' }, openingBalance: 50000 },
       { vendorName: 'Sai Truck Workshop', companyName: 'Sai Auto Works', gst: '27ABCDS1234A1Z5', pan: 'ABCDS1234A', mobile: '9876543303', email: 'repairs@saiworks.com', address: { city: 'Pune', state: 'Maharashtra', pincode: '411005' }, openingBalance: 15000 },
-    ]);
+    ];
+    const vendors = [];
+    for (const data of vendorData) { vendors.push(await Vendor.create(data)); }
     console.log('🏭 Vendors created');
 
     // Create drivers
-    const drivers = await Driver.insertMany([
+    const driverData = [
       { driverName: 'Ramesh Yadav', mobile: '9876541001', address: { city: 'Nashik', state: 'Maharashtra' }, licenseNumber: 'MH13220190012345', licenseExpiry: new Date('2027-05-15'), aadhaarNumber: '1234 5678 9012', salary: 22000, status: 'available' },
       { driverName: 'Sunil Patil', mobile: '9876541002', address: { city: 'Pune', state: 'Maharashtra' }, licenseNumber: 'MH12220200023456', licenseExpiry: new Date('2028-08-20'), aadhaarNumber: '2345 6789 0123', salary: 20000, status: 'available' },
       { driverName: 'Kiran Kumar', mobile: '9876541003', address: { city: 'Mumbai', state: 'Maharashtra' }, licenseNumber: 'MH01220180034567', licenseExpiry: new Date('2026-12-10'), aadhaarNumber: '3456 7890 1234', salary: 25000, status: 'on_trip' },
       { driverName: 'Mahesh Singh', mobile: '9876541004', address: { city: 'Thane', state: 'Maharashtra' }, licenseNumber: 'MH02220210045678', licenseExpiry: new Date('2029-03-25'), aadhaarNumber: '4567 8901 2345', salary: 21000, status: 'on_trip' },
       { driverName: 'Prakash Joshi', mobile: '9876541005', address: { city: 'Kolhapur', state: 'Maharashtra' }, licenseNumber: 'MH09220170056789', licenseExpiry: new Date('2025-11-30'), aadhaarNumber: '5678 9012 3456', salary: 19000, status: 'available' },
       { driverName: 'Ajay Verma', mobile: '9876541006', address: { city: 'Nagpur', state: 'Maharashtra' }, licenseNumber: 'MH31220190067890', licenseExpiry: new Date('2027-07-12'), aadhaarNumber: '6789 0123 4567', salary: 23000, status: 'available' },
-    ]);
+    ];
+    const drivers = [];
+    for (const data of driverData) { drivers.push(await Driver.create(data)); }
     console.log('🧑‍✈️ Drivers created');
 
     // Create vehicles
-    const vehicles = await Vehicle.insertMany([
+    const vehicleData = [
       { vehicleNumber: 'MH12AB1234', ownerName: 'Shree Ganesh Transport', vehicleType: 'truck', capacity: '20 MT', make: 'Tata', model: 'LPS2518', year: 2021, driverAssigned: drivers[2]._id, status: 'on_trip', insuranceNumber: 'INS001', insuranceExpiry: new Date('2025-08-15'), permitNumber: 'PMT001', permitExpiry: new Date('2025-10-20'), fitnessNumber: 'FIT001', fitnessExpiry: new Date('2026-03-10'), pucExpiry: new Date('2025-09-05') },
       { vehicleNumber: 'MH14CD5678', ownerName: 'Shree Ganesh Transport', vehicleType: 'container', capacity: '25 MT', make: 'Ashok Leyland', model: 'U-Truck', year: 2022, driverAssigned: drivers[3]._id, status: 'on_trip', insuranceNumber: 'INS002', insuranceExpiry: new Date('2026-02-28'), permitNumber: 'PMT002', permitExpiry: new Date('2026-04-15'), fitnessNumber: 'FIT002', fitnessExpiry: new Date('2027-01-20'), pucExpiry: new Date('2025-12-01') },
       { vehicleNumber: 'MH01EF9012', ownerName: 'Shree Ganesh Transport', vehicleType: 'trailer', capacity: '40 MT', make: 'Eicher', model: 'Pro 6049', year: 2020, status: 'available', insuranceNumber: 'INS003', insuranceExpiry: new Date('2025-11-30'), permitNumber: 'PMT003', permitExpiry: new Date('2026-06-10'), fitnessNumber: 'FIT003', fitnessExpiry: new Date('2025-08-25'), pucExpiry: new Date('2025-10-15') },
@@ -99,12 +105,14 @@ async function seed() {
       { vehicleNumber: 'MH02IJ7890', ownerName: 'Shree Ganesh Transport', vehicleType: 'truck', capacity: '18 MT', make: 'Tata', model: 'Prima', year: 2022, status: 'maintenance', insuranceNumber: 'INS005', insuranceExpiry: new Date('2026-09-10'), permitNumber: 'PMT005', permitExpiry: new Date('2026-11-30'), fitnessNumber: 'FIT005', fitnessExpiry: new Date('2027-06-05'), pucExpiry: new Date('2026-07-22') },
       { vehicleNumber: 'MH09KL2345', ownerName: 'Shree Ganesh Transport', vehicleType: 'container', capacity: '30 MT', make: 'Volvo', model: 'FH13', year: 2021, status: 'available', insuranceNumber: 'INS006', insuranceExpiry: new Date('2026-01-15'), permitNumber: 'PMT006', permitExpiry: new Date('2026-03-30'), fitnessNumber: 'FIT006', fitnessExpiry: new Date('2026-12-25'), pucExpiry: new Date('2025-11-10') },
       { vehicleNumber: 'GJ01MN6789', ownerName: 'Sunil Transports', vehicleType: 'tanker', capacity: '20 KL', make: 'Tata', model: 'LPT2818', year: 2020, status: 'available', insuranceNumber: 'INS007', insuranceExpiry: new Date('2025-07-30'), permitNumber: 'PMT007', permitExpiry: new Date('2025-09-15'), fitnessNumber: 'FIT007', fitnessExpiry: new Date('2026-04-20'), pucExpiry: new Date('2025-08-25') },
-    ]);
+    ];
+    const vehicles = [];
+    for (const data of vehicleData) { vehicles.push(await Vehicle.create(data)); }
     console.log('🚛 Vehicles created');
 
     // Create trips
     const now = new Date();
-    const trips = await Trip.insertMany([
+    const tripData = [
       {
         bookingDate: new Date(now - 5 * 24 * 60 * 60 * 1000),
         customer: customers[0]._id, vehicle: vehicles[0]._id, driver: drivers[2]._id,
@@ -175,11 +183,13 @@ async function seed() {
         expenses: { tollCharges: 7500, fastagCharges: 3000, parkingCharges: 1500, loadingCharges: 6000, unloadingCharges: 6000, unionCharges: 4000 },
         status: 'running',
       },
-    ]);
+    ];
+    const trips = [];
+    for (const data of tripData) { trips.push(await Trip.create(data)); }
     console.log('🗺️  Trips created');
 
     // Create invoices for completed/delivered trips
-    const invoices = await Invoice.insertMany([
+    const invoiceData = [
       {
         customer: customers[2]._id, trip: trips[2]._id,
         vehicleNumber: 'MH01EF9012', lrNumber: 'LR-MH-003',
@@ -200,20 +210,23 @@ async function seed() {
         status: 'partial',
         invoiceDate: new Date(now - 3 * 24 * 60 * 60 * 1000),
       },
-    ]);
+    ];
+    const invoices = [];
+    for (const data of invoiceData) { invoices.push(await Invoice.create(data)); }
     console.log('🧾 Invoices created');
 
     // Create some payments
-    await Payment.insertMany([
+    const paymentData = [
       { customer: customers[2]._id, trip: trips[2]._id, invoice: invoices[0]._id, amount: 57820, paymentType: 'received', partyType: 'customer', paymentMode: 'bank_transfer', referenceNumber: 'UTR2024001', paymentDate: new Date(now - 10 * 24 * 60 * 60 * 1000), category: 'full' },
       { customer: customers[1]._id, trip: trips[1]._id, invoice: invoices[1]._id, amount: 25000, paymentType: 'received', partyType: 'customer', paymentMode: 'upi', referenceNumber: 'UPI2024001', paymentDate: new Date(now - 5 * 24 * 60 * 60 * 1000), category: 'advance' },
       { customer: customers[1]._id, trip: trips[1]._id, invoice: invoices[1]._id, amount: 25000, paymentType: 'received', partyType: 'customer', paymentMode: 'bank_transfer', referenceNumber: 'UTR2024002', paymentDate: new Date(now - 1 * 24 * 60 * 60 * 1000), category: 'partial' },
       { vendor: vendors[1]._id, amount: 45000, paymentType: 'paid', partyType: 'vendor', paymentMode: 'bank_transfer', referenceNumber: 'UTR2024003', paymentDate: new Date(now - 7 * 24 * 60 * 60 * 1000), category: 'partial', notes: 'Diesel payment - IOCL Mumbai' },
-    ]);
+    ];
+    for (const data of paymentData) { await Payment.create(data); }
     console.log('💰 Payments created');
 
     // Create expenses
-    await Expense.insertMany([
+    const expenseData = [
       { date: new Date(now - 5 * 24 * 60 * 60 * 1000), category: 'diesel', amount: 45000, vehicle: vehicles[0]._id, trip: trips[0]._id, description: 'Diesel for JNPT-Hyderabad trip', paymentMode: 'upi' },
       { date: new Date(now - 10 * 24 * 60 * 60 * 1000), category: 'diesel', amount: 62000, vehicle: vehicles[1]._id, trip: trips[1]._id, description: 'Diesel for Pune-Delhi trip', paymentMode: 'cash' },
       { date: new Date(now - 3 * 24 * 60 * 60 * 1000), category: 'repair', amount: 18500, vehicle: vehicles[4]._id, vendor: vendors[2]._id, description: 'Engine overhaul - MH02IJ7890', paymentMode: 'bank_transfer' },
@@ -224,7 +237,8 @@ async function seed() {
       { date: new Date(now - 8 * 24 * 60 * 60 * 1000), category: 'insurance', amount: 125000, vehicle: vehicles[0]._id, description: 'Annual insurance renewal - MH12AB1234', paymentMode: 'bank_transfer' },
       { date: new Date(now - 6 * 24 * 60 * 60 * 1000), category: 'fastag', amount: 8500, description: 'FASTag recharge - 4 vehicles', paymentMode: 'upi' },
       { date: new Date(now - 4 * 24 * 60 * 60 * 1000), category: 'parking', amount: 2200, vehicle: vehicles[3]._id, trip: trips[3]._id, description: 'Overnight parking charges', paymentMode: 'cash' },
-    ]);
+    ];
+    for (const data of expenseData) { await Expense.create(data); }
     console.log('💸 Expenses created');
 
     console.log('\n✅ ========== SEED COMPLETE ==========');
