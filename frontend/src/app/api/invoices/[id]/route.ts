@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@/lib/mongodb";
-import Invoice from "@/lib/models/Invoice";
+import { prisma } from "@/lib/prisma";
+import { computeInvoiceTotals } from "@/lib/invoiceTotals";
 
 export const runtime = "nodejs";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await connectDB();
     const { id } = await params;
-    const invoice = await Invoice.findById(id);
+    const invoice = await prisma.invoice.findFirst({ where: { id, isDeleted: false } });
     if (!invoice) return NextResponse.json({ success: false, message: "PO not found." }, { status: 404 });
     return NextResponse.json({ success: true, data: invoice });
   } catch (err: any) {
@@ -18,14 +17,34 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await connectDB();
     const { id } = await params;
-    const body = await request.json();
-    const existing = await Invoice.findById(id);
+    const existing = await prisma.invoice.findFirst({ where: { id, isDeleted: false } });
     if (!existing) return NextResponse.json({ success: false, message: "PO not found." }, { status: 404 });
-    Object.assign(existing, body);
-    await existing.save();
-    return NextResponse.json({ success: true, data: existing });
+
+    const body = await request.json();
+    const particulars = body.particulars ?? (existing.particulars as any[]);
+    const advance = body.advance ?? existing.advance;
+    const { billTotal, balance } = computeInvoiceTotals(particulars, advance);
+
+    const invoice = await prisma.invoice.update({
+      where: { id },
+      data: {
+        billNo: body.billNo ?? existing.billNo,
+        billDate: body.billDate ? new Date(body.billDate) : existing.billDate,
+        beNo: body.beNo ?? existing.beNo,
+        billToName: body.billToName ?? existing.billToName,
+        billToAddress: body.billToAddress ?? existing.billToAddress,
+        gstPayableBy: body.gstPayableBy ?? existing.gstPayableBy,
+        tripDate: body.tripDate ? new Date(body.tripDate) : existing.tripDate,
+        vehicleNumber: body.vehicleNumber ?? existing.vehicleNumber,
+        containerNumber: body.containerNumber ?? existing.containerNumber,
+        particulars,
+        advance,
+        billTotal,
+        balance,
+      },
+    });
+    return NextResponse.json({ success: true, data: invoice });
   } catch (err: any) {
     return NextResponse.json({ success: false, message: err.message }, { status: 400 });
   }
@@ -33,11 +52,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await connectDB();
     const { id } = await params;
-    const invoice = await Invoice.findById(id);
-    if (!invoice) return NextResponse.json({ success: false, message: "PO not found." }, { status: 404 });
-    await Invoice.findByIdAndUpdate(id, { isDeleted: true, deletedAt: new Date() });
+    const existing = await prisma.invoice.findFirst({ where: { id, isDeleted: false } });
+    if (!existing) return NextResponse.json({ success: false, message: "PO not found." }, { status: 404 });
+    await prisma.invoice.update({ where: { id }, data: { isDeleted: true, deletedAt: new Date() } });
     return NextResponse.json({ success: true, message: "PO deleted." });
   } catch (err: any) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });

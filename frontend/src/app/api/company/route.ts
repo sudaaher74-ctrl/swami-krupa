@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@/lib/mongodb";
-import Company from "@/lib/models/Company";
+import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    await connectDB();
-    let company = await Company.findOne();
+    let company = await prisma.company.findFirst();
     if (!company) {
-      company = await Company.create({ name: "My Transport Company" });
+      company = await prisma.company.create({ data: { name: "My Transport Company" } });
     }
     return NextResponse.json({ success: true, data: company });
   } catch (err: any) {
@@ -19,13 +17,29 @@ export async function GET() {
 
 export async function PUT(request: NextRequest) {
   try {
-    await connectDB();
     const body = await request.json();
-    let company = await Company.findOne();
+    const data = {
+      jurisdiction: body.jurisdiction,
+      name: body.name,
+      tagline: body.tagline,
+      addressLine: body.addressLine,
+      email: body.email,
+      mobile: body.mobile,
+      pan: body.pan,
+      gst: body.gst,
+      bankName: body.bank?.bankName,
+      branch: body.bank?.branch,
+      accountNumber: body.bank?.accountNumber,
+      ifsc: body.bank?.ifsc,
+      terms: body.terms,
+      proprietorLabel: body.proprietorLabel,
+    };
+
+    let company = await prisma.company.findFirst();
     if (!company) {
-      company = await Company.create(body);
+      company = await prisma.company.create({ data: { ...data, name: data.name || "My Transport Company" } });
     } else {
-      company = await Company.findByIdAndUpdate(company._id, body, { new: true, runValidators: true });
+      company = await prisma.company.update({ where: { id: company.id }, data });
     }
     return NextResponse.json({ success: true, data: company });
   } catch (err: any) {

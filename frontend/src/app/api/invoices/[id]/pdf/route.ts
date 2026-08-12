@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import PDFDocument from "pdfkit";
-import { connectDB } from "@/lib/mongodb";
-import Invoice from "@/lib/models/Invoice";
-import Company from "@/lib/models/Company";
+import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 
@@ -22,11 +20,10 @@ function numberToWords(num: number): string {
 }
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  await connectDB();
   const { id } = await params;
-  const invoice = await Invoice.findById(id).lean<any>();
+  const invoice = await prisma.invoice.findFirst({ where: { id, isDeleted: false } });
   if (!invoice) return NextResponse.json({ success: false, message: "PO not found." }, { status: 404 });
-  const company = ((await Company.findOne().lean<any>()) || {}) as any;
+  const company = (await prisma.company.findFirst()) || ({} as any);
 
   const chunks: Buffer[] = [];
   const doc = new PDFDocument({ margin: 25, size: "A4" });
@@ -123,7 +120,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   doc.text(invoice.containerNumber || "Lcl", cols.container.x, y, { width: cols.container.w, align: "center" });
 
   let py = y;
-  (invoice.particulars || []).forEach((p: any) => {
+  ((invoice.particulars as any[]) || []).forEach((p: any) => {
     doc.font("Helvetica-Bold").text((p.description || "").toUpperCase(), cols.particulars.x + 5, py, { width: cols.particulars.w - 10, align: "center" });
     if (p.weight) doc.text(p.weight, cols.weight.x, py, { width: cols.weight.w, align: "center" });
     if (p.advance) {
@@ -155,15 +152,14 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   sumY += 14;
 
   doc.moveTo(startX, sumY - 4).lineTo(endX, sumY - 4).stroke();
-  const bank = company.bank || {};
-  doc.text(`BANK NAME : ${bank.bankName || ""}     BRANCH : ${bank.branch || ""}`, startX + 5, sumY);
+  doc.text(`BANK NAME : ${company.bankName || ""}     BRANCH : ${company.branch || ""}`, startX + 5, sumY);
 
   doc.text("Advance :-", cols.advance.x + 2, sumY);
   doc.text((invoice.advance || 0).toFixed(2), cols.amount.x, sumY, { width: cols.amount.w - 2, align: "right" });
   sumY += 14;
 
   doc.moveTo(startX, sumY - 4).lineTo(endX, sumY - 4).stroke();
-  doc.text(`ACCOUNT NO : ${bank.accountNumber || ""}  IFSC CODE : ${bank.ifsc || ""}`, startX + 5, sumY);
+  doc.text(`ACCOUNT NO : ${company.accountNumber || ""}  IFSC CODE : ${company.ifsc || ""}`, startX + 5, sumY);
 
   doc.text("Balance :-", cols.advance.x + 2, sumY);
   doc.text((invoice.balance || 0).toFixed(2), cols.amount.x, sumY, { width: cols.amount.w - 2, align: "right" });
@@ -183,7 +179,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
   doc.fontSize(7).font("Helvetica");
   doc.text("E.&.O.E", startX + 5, sumY);
-  (company.terms || []).forEach((term: string, i: number) => {
+  ((company.terms as string[]) || []).forEach((term: string, i: number) => {
     doc.text(`${i + 1}. ${term}`, startX + 5, sumY + 8 + i * 8);
   });
 

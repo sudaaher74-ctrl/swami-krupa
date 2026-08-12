@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Company {
+  id              String   @id @default(cuid())
+  jurisdiction    String?  @default("Subject To Navi Mumbai Jurisdiction")
+  name            String
+  tagline         String?  @default("FLEET OWNERS & TRANSPORT CONTRACTORS")
+  addressLine     String?
+  email           String?
+  mobile          String?
+  pan             String?
+  gst             String?
+  bankName        String?
+  branch          String?
+  accountNumber   String?
+  ifsc            String?
+  terms           String[] @default(["Interest will be charged @ 18% if the bill is not Paid 5 Days after presentation.", "We are not Responsible for Leakage Breakage Damage,Thief & Fire", "We do not own more than 10 vehicles."])
+  proprietorLabel String?  @default("Proprietor")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("admin")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Invoice {
+  id              String    @id @default(cuid())
+  billNo          String
+  billDate        DateTime  @default(now())
+  beNo            String?
+  billToName      String
+  billToAddress   String?
+  gstPayableBy    String?
+  tripDate        DateTime?
+  vehicleNumber   String?
+  containerNumber String?
+  particulars     Json      @default("[]")
+  advance         Float     @default(0)
+  billTotal       Float     @default(0)
+  balance         Float     @default(0)
+  isDeleted       Boolean   @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([billDate])
+}
