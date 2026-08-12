@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  localStorage.setItem("tms_token", newToken);
  localStorage.setItem("tms_user", JSON.stringify(userData));
  api.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
- router.push("/dashboard");
+ router.push("/invoices");
  };
 
  const logout = () => {

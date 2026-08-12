@@ -46,14 +46,8 @@ app.get('/health', (req, res) => {
 
 // API Routes
 app.use('/api/auth', require('./routes/auth'));
-app.use('/api/customers', require('./routes/customers'));
-app.use('/api/vendors', require('./routes/vendors'));
-app.use('/api/vehicles', require('./routes/vehicles'));
-app.use('/api/drivers', require('./routes/drivers'));
-app.use('/api/trips', require('./routes/trips'));
 app.use('/api/invoices', require('./routes/invoices'));
-// Misc: dashboard, search, payments, expenses, income, reports
-app.use('/api', require('./routes/misc'));
+app.use('/api/company', require('./routes/company'));
 
 // 404 handler
 app.use(notFound);
