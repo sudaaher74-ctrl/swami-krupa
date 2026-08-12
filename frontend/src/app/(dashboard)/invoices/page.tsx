@@ -6,7 +6,7 @@ import { Plus, Eye, Download, Copy, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { DataTable } from "@/components/tables/DataTable";
 import { formatDate, formatCurrency } from "@/lib/utils";
-import api from "@/lib/api";
+import api, { API_BASE_URL } from "@/lib/api";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -35,7 +35,7 @@ export default function InvoicesPage() {
   });
 
   const handleDownloadPDF = (id: string, billNo: string) => {
-    window.open(`${process.env.NEXT_PUBLIC_API_URL}/invoices/${id}/pdf`, "_blank");
+    window.open(`${API_BASE_URL}/invoices/${id}/pdf`, "_blank");
     toast.success(`Downloading ${billNo}.pdf`);
   };
 

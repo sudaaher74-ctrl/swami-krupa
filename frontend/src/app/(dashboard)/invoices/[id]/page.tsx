@@ -3,7 +3,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Download, Pencil } from "lucide-react";
 import Link from "next/link";
-import api from "@/lib/api";
+import api, { API_BASE_URL } from "@/lib/api";
 import { DetailCard } from "@/components/ui/DetailCard";
 import { formatDate, formatCurrency } from "@/lib/utils";
 import { FileText, Truck, Wallet } from "lucide-react";
@@ -47,7 +47,7 @@ export default function InvoiceDetailPage() {
             </button>
           </Link>
           <button
-            onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL}/invoices/${id}/pdf`, "_blank")}
+            onClick={() => window.open(`${API_BASE_URL}/invoices/${id}/pdf`, "_blank")}
             className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium text-sm shadow-sm"
           >
             <Download className="w-4 h-4" /> Download PDF
